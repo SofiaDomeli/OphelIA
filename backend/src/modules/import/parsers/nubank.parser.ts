@@ -1,14 +1,21 @@
 import Papa from 'papaparse'
+import { parseDateBR } from '../../../shared/utils/currency'
 import { ParsedTransaction, ParserResult } from './types'
 
 /**
  * Nubank extrato de conta corrente
- * Header: Date,Title,Amount
+ * Header: Data,Valor,Identificador,Descrição
  * Encoding: UTF-8, separador: vírgula
- * Amount negativo = despesa
+ * Valor com ponto decimal (ex: 500.00, -499.97)
+ * Negativo = despesa, positivo = receita
  */
 export function parseNubankConta(csv: string): ParserResult {
-  const result = Papa.parse<{ Date: string; Title: string; Amount: string }>(csv, {
+  const result = Papa.parse<{
+    Data: string
+    Valor: string
+    Identificador: string
+    'Descrição': string
+  }>(csv, {
     header: true,
     skipEmptyLines: true,
   })
@@ -18,14 +25,21 @@ export function parseNubankConta(csv: string): ParserResult {
 
   for (const [i, row] of result.data.entries()) {
     try {
-      const amount = parseFloat(row.Amount)
-      if (isNaN(amount)) throw new Error(`Amount inválido: "${row.Amount}"`)
+      const rawDate = row.Data?.trim()
+      const rawValue = row.Valor?.trim()
+      const description = row['Descrição']?.trim() || ''
+
+      if (!rawDate || !rawValue || !description) continue
+
+      const amount = parseFloat(rawValue)
+      if (isNaN(amount)) throw new Error(`Valor inválido: "${rawValue}"`)
 
       transactions.push({
-        date: row.Date.trim(),
-        description: row.Title.trim(),
+        date: parseDateBR(rawDate),
+        description,
         amount: Math.abs(amount),
         transaction_type: amount < 0 ? 'expense' : 'income',
+        external_id: row.Identificador?.trim() || undefined,
       })
     } catch (e) {
       errors.push(`Linha ${i + 2}: ${(e as Error).message}`)

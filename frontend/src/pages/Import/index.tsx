@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Upload, CheckCircle, AlertCircle, Clock } from 'lucide-react'
+import { Upload, CheckCircle, AlertCircle, Info } from 'lucide-react'
 import api, { Account, ImportBatch } from '../../services/api'
 import Money from '../../components/ui/Money'
 
@@ -8,8 +8,9 @@ const PARSERS = [
   { value: 'nubank-conta', label: 'Nubank — Conta corrente' },
   { value: 'nubank-fatura', label: 'Nubank — Fatura do cartão' },
   { value: 'inter', label: 'Inter — Extrato' },
-  { value: 'picpay', label: 'PicPay — Extrato' },
 ]
+
+const PICPAY_NOTE = 'PicPay só exporta extrato em PDF — não suporta importação por CSV.'
 
 interface PreviewResult {
   transactions: { date: string; description: string; amount: number; transaction_type: string }[]
@@ -115,6 +116,11 @@ export default function Import() {
               </div>
             </div>
           )}
+
+          <div className="bg-blue-900/20 border border-blue-800 rounded-lg p-3 flex items-start gap-2">
+            <Info size={14} className="text-blue-400 mt-0.5 shrink-0" />
+            <p className="text-xs text-gray-400">{PICPAY_NOTE}</p>
+          </div>
         </div>
 
         {/* Preview */}
