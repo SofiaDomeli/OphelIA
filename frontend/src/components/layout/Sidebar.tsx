@@ -11,7 +11,7 @@ export default function Sidebar() {
   return (
     <aside className="w-56 shrink-0 bg-gray-900 border-r border-gray-800 flex flex-col">
       <div className="px-5 py-5 border-b border-gray-800">
-        <h1 className="text-lg font-bold text-brand-light">Finance Hub</h1>
+        <h1 className="text-lg font-bold text-brand-light">Lovelace</h1>
       </div>
       <nav className="flex-1 px-3 py-4 space-y-1">
         {nav.map(({ to, icon: Icon, label }) => (

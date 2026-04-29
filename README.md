@@ -1,6 +1,6 @@
-# Finance Hub
+# Lovelace
 
-App de finanças pessoais self-hosted. Importa extratos do Nubank, Inter e PicPay, categoriza automaticamente e mostra um dashboard de gastos.
+App de finanças pessoais self-hosted. Importa extratos do Nubank e Inter, categoriza automaticamente e mostra um dashboard de gastos.
 
 ## Requisitos
 
@@ -42,17 +42,17 @@ npm run dev
 
 ## Importando extratos
 
-| Banco | Como exportar | Parser a usar |
+| Banco | Como exportar | Parser |
 |---|---|---|
-| Nubank (conta) | App → Extrato → Exportar CSV | `nubank-conta` |
+| Nubank (conta) | App → Perfil → Extratos → Exportar CSV | `nubank-conta` |
 | Nubank (fatura) | App → Cartão → Fatura → Exportar CSV | `nubank-fatura` |
 | Inter | App → Extrato → Exportar CSV | `inter` |
-| PicPay | App → Perfil → Extrato → Exportar | `picpay` |
+| PicPay | ❌ Não exporta CSV — lançar manualmente | — |
 
 ## Estrutura
 
 ```
-finance-hub/
+lovelace/
 ├── backend/        Node.js + TypeScript + Express + PostgreSQL
 ├── frontend/       React + TypeScript + Vite + Tailwind + Recharts
 └── docker-compose.yml

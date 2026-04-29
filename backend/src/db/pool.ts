@@ -1,7 +1,7 @@
 import { Pool } from 'pg'
 
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL || 'postgres://financehub:financehub@localhost:5432/financehub',
+  connectionString: process.env.DATABASE_URL || 'postgres://lovelace:lovelace@localhost:5432/lovelace',
 })
 
 export default pool

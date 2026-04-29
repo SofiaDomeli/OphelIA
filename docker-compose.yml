@@ -3,15 +3,15 @@ services:
     image: postgres:16.3-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-financehub}
-      POSTGRES_USER: ${POSTGRES_USER:-financehub}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-financehub}
+      POSTGRES_DB: ${POSTGRES_DB:-lovelace}
+      POSTGRES_USER: ${POSTGRES_USER:-lovelace}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lovelace}
     volumes:
       - pgdata:/var/lib/postgresql/data
     ports:
       - "5432:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-financehub}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-lovelace}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -21,7 +21,7 @@ services:
     restart: unless-stopped
     env_file: .env
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER:-financehub}:${POSTGRES_PASSWORD:-financehub}@db:5432/${POSTGRES_DB:-financehub}
+      DATABASE_URL: postgres://${POSTGRES_USER:-lovelace}:${POSTGRES_PASSWORD:-lovelace}@db:5432/${POSTGRES_DB:-lovelace}
       PORT: 3001
     ports:
       - "3001:3001"
