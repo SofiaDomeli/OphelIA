@@ -1,0 +1,20 @@
+.env
+*.env.local
+
+# dependencies
+node_modules/
+
+# build
+dist/
+build/
+
+# logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# docker volumes
+pgdata/
