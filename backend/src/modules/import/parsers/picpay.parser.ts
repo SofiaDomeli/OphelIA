@@ -1,28 +1,20 @@
 import Papa from 'papaparse'
-import { parseBRL, parseDateTimeBR } from '../../../shared/utils/currency'
+import { parseDateBR } from '../../../shared/utils/currency'
 import { ParsedTransaction, ParserResult } from './types'
 
 /**
- * PicPay extrato
- * Header: Data,Tipo,Valor,Descrição,Status
+ * PicPay extrato de conta
+ * Header: Data,Valor,Identificador,Descrição
  * Encoding: UTF-8, separador: vírgula
- * Importa apenas Status = "Concluído"
+ * Valor com ponto decimal (ex: 500.00, -499.97)
+ * Negativo = despesa, positivo = receita
  */
-
-const EXPENSE_TYPES = new Set([
-  'pagamento',
-  'transferência enviada',
-  'saque',
-  'compra',
-])
-
 export function parsePicPay(csv: string): ParserResult {
   const result = Papa.parse<{
     Data: string
-    Tipo: string
     Valor: string
+    Identificador: string
     'Descrição': string
-    Status: string
   }>(csv, {
     header: true,
     skipEmptyLines: true,
@@ -33,26 +25,22 @@ export function parsePicPay(csv: string): ParserResult {
 
   for (const [i, row] of result.data.entries()) {
     try {
-      const status = row.Status?.trim().toLowerCase()
-      if (status !== 'concluído' && status !== 'concluido') continue
-
-      const tipo = row.Tipo?.trim().toLowerCase() || ''
-      const rawValue = row.Valor?.trim()
-      const description = row['Descrição']?.trim() || row.Tipo?.trim() || ''
       const rawDate = row.Data?.trim()
+      const rawValue = row.Valor?.trim()
+      const description = row['Descrição']?.trim() || ''
 
-      if (!rawDate || !rawValue) continue
+      if (!rawDate || !rawValue || !description) continue
 
-      const amount = parseBRL(rawValue)
+      // Valor já usa ponto como decimal — parseFloat direto
+      const amount = parseFloat(rawValue)
       if (isNaN(amount)) throw new Error(`Valor inválido: "${rawValue}"`)
 
-      const transaction_type = EXPENSE_TYPES.has(tipo) ? 'expense' : 'income'
-
       transactions.push({
-        date: parseDateTimeBR(rawDate),
+        date: parseDateBR(rawDate),
         description,
         amount: Math.abs(amount),
-        transaction_type,
+        transaction_type: amount < 0 ? 'expense' : 'income',
+        external_id: row.Identificador?.trim() || undefined,
       })
     } catch (e) {
       errors.push(`Linha ${i + 2}: ${(e as Error).message}`)

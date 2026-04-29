@@ -68,7 +68,10 @@ router.post('/confirm', upload.single('file'), async (req: Request, res: Respons
   let duplicates = 0
 
   for (const tx of transactions) {
-    const hash = dedupHash(accountId, tx.date, tx.description, tx.amount)
+    // Usa external_id do banco como dedup quando disponível (mais confiável que hash calculado)
+    const hash = tx.external_id
+      ? `ext:${tx.external_id}`
+      : dedupHash(accountId, tx.date, tx.description, tx.amount)
     const categoryId = await suggestCategory(tx.description)
 
     const { rowCount } = await pool.query(
